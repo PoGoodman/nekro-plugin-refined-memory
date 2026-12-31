@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refined Memory · 控制台</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="3.2"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.87"/><path d="M16.5 4.2a3.2 3.2 0 0 1 0 6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 8-4-16-3 8H2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9 9a2.8 2.8 0 0 1-4-4l9-9z"/><path d="M14.7 6.3 18 3l3 3-3.3 3.3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.3-8.3M17 6l2.5 2.5M14.5 8.5 17 11"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="ctx">
+      <span class="ctx-label">当前频道</span>
+      <select id="channelSelect" title="选择要查看的频道" disabled><option>读取频道…</option></select>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <div class="topbar-actions">
+      <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">连接中…</span></span>
+      <button class="ghost" id="btnOpen" title="在新标签页打开（适合投屏或分享）"><svg class="ico"><use href="#i-external"/></svg></button>
+      <button id="btnRefresh" title="重新载入当前频道的全部数据"><svg class="ico"><use href="#i-refresh"/></svg>刷新</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <aside class="sidebar">
+      <div class="side-label">工作区</div>
+      <div class="nav-item active" data-page="overview"><svg class="ico"><use href="#i-grid"/></svg>概览<span class="nav-count" id="cntChannels">-</span></div>
+      <div class="nav-item" data-page="favor"><svg class="ico"><use href="#i-users"/></svg>好感度档案<span class="nav-count" id="cntFavor">-</span></div>
+      <div class="nav-item" data-page="events"><svg class="ico"><use href="#i-activity"/></svg>关系事件<span class="nav-count" id="cntEvents">-</span></div>
+      <div class="nav-item" data-page="memory"><svg class="ico"><use href="#i-book"/></svg>记忆与笔记<span class="nav-count" id="cntMemories">-</span></div>
+      <div class="nav-item" data-page="rules"><svg class="ico"><use href="#i-sliders"/></svg>规则与门控</div>
+      <div class="nav-item" data-page="maintain"><svg class="ico"><use href="#i-wrench"/></svg>数据维护</div>
+      <div class="side-foot">
+        <b>本地管理面板</b>
+        配置保存后立即生效；本页数据来自插件数据库，只读展示 + 少量人工干预。
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <div id="authBanner"></div>
+
+      <!-- ============================================================ 概览 -->
+      <section class="page active" data-page="overview">
+        <div class="page-head">
+          <div>
+            <h2>概览</h2>
+            <p>查看当前频道的记忆体量、关系状态与门控规则的实际生效情况。</p>
+          </div>
+          <div class="spacer"></div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>关系衰减</h3>
+              <div class="spacer"></div>
+              <span class="badge accent" id="decayState">—</span>
+            </div>
+            <div class="card-body" id="decayBody"><div class="empty">读取中…</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>门控与安全</h3>
+              <div class="spacer"></div>
+              <span class="badge accent" id="gateState">—</span>
+            </div>
+            <div class="card-body" id="gateBody"><div class="empty">读取中…</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <h3>关系阶段分布</h3>
+            <div class="spacer"></div>
+            <span class="sub" id="distSub">—</span>
+          </div>
+          <div class="card-body" id="distBody"><div class="empty">读取中…</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <h3>记忆分层体量</h3>
+            <div class="spacer"></div>
+            <span class="sub">当前频道</span>
+          </div>
+          <div class="card-body" id="layerBody"><div class="empty">读取中…</div></div>
+        </div>
+      </section>
+
+      <!-- ==================================================== 好感度档案 -->
+      <section class="page" data-page="favor">
+        <div class="page-head">
+          <div>
+            <h2>好感度档案</h2>
+            <p>权威状态是「阶段 + 阶段内证据」，展示分只是投影。点任意一行查看事件流水与证据构成。</p>
+          </div>
+          <div class="spacer"></div>
+          <button id="btnNewProfile"><svg class="ico"><use href="#i-plus"/></svg>新建 / 设定档案</button>
+        </div>
+        <div class="toolbar">
+          <div class="search-box grow">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="text" id="favorFilter" placeholder="按昵称、ID 或标签筛选…" />
+          </div>
+          <select id="favorSort">
+            <option value="score">按展示分排序</option>
+            <option value="events">按事件数排序</option>
+            <option value="recent">按最近互动排序</option>
+            <option value="stage">按阶段排序</option>
+            <option value="name">按昵称排序</option>
+          </select>
+          <label class="muted nowrap" style="font-size:12.5px;display:inline-flex;align-items:center;gap:6px">
+            <input type="checkbox" id="hideEmpty" /> 隐藏空档案
+          </label>
+        </div>
+        <div class="card"><div class="table-wrap" id="favorTable"><div class="empty">载入中…</div></div></div>
+      </section>
+
+      <!-- ======================================================== 关系事件 -->
+      <section class="page" data-page="events">
+        <div class="page-head">
+          <div>
+            <h2>关系事件</h2>
+            <p>一切关系变化都由事件驱动。这里可以查历史流水，也可以人工补录一次事件。</p>
+          </div>
+          <div class="spacer"></div>
+          <button class="primary" id="btnRecordEvent"><svg class="ico"><use href="#i-plus"/></svg>记录关系事件</button>
+        </div>
+        <div class="toolbar">
+          <select id="eventUser" class="grow"><option>请先选择用户…</option></select>
+          <button id="btnEventReload"><svg class="ico"><use href="#i-refresh"/></svg>重新载入</button>
+        </div>
+        <div class="card"><div class="card-body" id="eventList"><div class="empty">选择一个用户查看其关系事件流水</div></div></div>
+      </section>
+
+      <!-- ======================================================== 记忆与笔记 -->
+      <section class="page" data-page="memory">
+        <div class="page-head">
+          <div>
+            <h2>记忆与笔记</h2>
+            <p>长期记忆、结构化事实与笔记。带 <span class="badge accent">门槛</span> 的条目需要关系阶段达标才会被注入正文。</p>
+          </div>
+          <div class="spacer"></div>
+          <div class="subtabs" id="memTabs">
+            <button class="active" data-tab="memories">长期记忆</button>
+            <button data-tab="facts">结构化事实</button>
+            <button data-tab="notes">笔记</button>
+            <button data-tab="memory_audit">操作流水</button>
+          </div>
+          <button id="btnMemoryReload"><svg class="ico"><use href="#i-refresh"/></svg>刷新</button>
+        </div>
+        <div class="toolbar">
+          <div class="search-box grow">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="text" id="memoryFilter" placeholder="搜索当前频道的记录…" />
+          </div>
+          <select id="recordState" aria-label="记忆状态"><option value="active">使用中</option><option value="archived">已归档</option></select>
+          <button id="prevRecords">上一页</button><button id="nextRecords">下一页</button>
+          <span class="muted" style="font-size:12.5px" id="memoryCount">—</span>
+        </div>
+        <div class="card"><div class="table-wrap" id="memoryTable"><div class="empty">载入中…</div></div></div>
+      </section>
+
+      <!-- ====================================================== 规则与门控 -->
+      <section class="page" data-page="rules">
+        <div class="page-head">
+          <div>
+            <h2>规则与门控</h2>
+            <p>这里显示的是<strong>代码内规则 + 当前配置的生效值</strong>，只读。要改请到插件详情页的「配置」Tab，保存后本页会自动跟上。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>阶段与解锁指引</h3>
+            <div class="spacer"></div>
+            <span class="sub">升级侧已放宽，降级侧保持原值</span>
+          </div>
+          <div class="table-wrap" id="stageTable"><div class="empty">载入中…</div></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <h3>好感度增减参考</h3>
+            <div class="spacer"></div>
+            <span class="sub">事件基准权重 × 严重度系数，再按同类型重复边际递减</span>
+          </div>
+          <div class="table-wrap" id="kindTable"><div class="empty">载入中…</div></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card">
+            <div class="card-head"><h3>事件准入约束</h3></div>
+            <div class="card-body" id="limitBody"><div class="empty">载入中…</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>严重度系数</h3></div>
+            <div class="card-body" id="severityBody"><div class="empty">载入中…</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== 数据维护 -->
+      <section class="page" data-page="maintain">
+        <div class="page-head">
+          <div>
+            <h2>数据维护</h2>
+            <p>结算、维护与危险操作。执行前都会二次确认；清空只影响当前选中的频道。</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>常规维护</h3></div>
+            <div class="card-body">
+              <div class="kv"><span class="k">当前频道</span><span class="v mono" id="mtChatKey">—</span></div>
+              <div class="kv"><span class="k">数据库</span><span class="v mono" id="mtDb">—</span></div>
+              <div class="kv"><span class="k">全文检索</span><span class="v" id="mtFts">—</span></div>
+              <div class="kv"><span class="k">实例数</span><span class="v" id="mtInstances">—</span></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                <button id="btnErode"><svg class="ico"><use href="#i-clock"/></svg>立即结算证据衰减</button>
+                <button id="btnMaintain"><svg class="ico"><use href="#i-layers"/></svg>记忆维护（归档 / 裁剪）</button>
+                <button id="btnAlignScopes"><svg class="ico"><use href="#i-layers"/></svg>对齐同群实例档案</button>
+                <button id="btnExport"><svg class="ico"><use href="#i-download"/></svg>导出本频道备份</button>
+                <button id="btnRestore">从文件恢复至空频道</button>
+                <input type="file" accept=".json" hidden id="restoreFile">
+              </div>
+              <div class="hint muted-2" style="font-size:11.5px;margin-top:10px">
+                结算与维护仅作用于当前频道。对齐操作可能影响同一频道的其他实例。<br />
+                「对齐同群实例档案」用于收拾多账号共用一个群时的历史漂移：把各实例里
+                <strong>还没被人工设定过、也没有任何关系事件</strong>的空档案，对齐到该群里最有信息量的那份。
+              </div>
+            </div>
+          </div>
+          <div class="card" style="border-color:var(--red-border)">
+            <div class="card-head">
+              <h3 style="color:var(--red)">危险操作</h3>
+              <div class="spacer"></div>
+              <svg class="ico" style="color:var(--red)"><use href="#i-alert"/></svg>
+            </div>
+            <div class="card-body">
+              <p class="muted" style="margin:0 0 12px;font-size:12.5px">
+                清空会删除该频道的<strong>全部</strong>数据：长期记忆 / 笔记 / 用户画像 / 灵魂状态 /
+                关键事实 / 历史梗概 / 好感度档案与事件流水。不可恢复，且只影响这一个频道。
+              </p>
+              <button class="danger" id="btnWipe"><svg class="ico"><use href="#i-trash"/></svg>清空当前频道数据</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div style="min-width:0">
+      <h3 id="drawerName">—</h3>
+      <div class="cell-sub" id="drawerId">—</div>
+    </div>
+    <div class="spacer" style="flex:1 1 auto"></div>
+    <button class="ghost" id="drawerClose"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button id="drawerStage"><svg class="ico"><use href="#i-sliders"/></svg>设定阶段</button>
+    <button id="drawerEvent"><svg class="ico"><use href="#i-plus"/></svg>记录事件</button>
+    <button class="danger" id="drawerDelete"><svg class="ico"><use href="#i-trash"/></svg>删除档案</button>
+  </div>
+</aside>
+
+<dialog id="memoryEditor" aria-labelledby="meTitle">
+  <form id="meForm">
+    <header><h2 id="meTitle">编辑长期记忆</h2><div id="meOwner"></div></header>
+    <div class="me-grid">
+      <label class="me-full">正文<textarea id="meContent" rows="4" required autofocus></textarea></label>
+      <label class="me-full">摘要<textarea id="meSummary" rows="2" placeholder="可留空"></textarea></label>
+      <label class="me-full">标签<input id="meTags" type="text" placeholder="用逗号分隔，最多 32 个"></label>
+      <label>可见等级<select id="meScope">
+        <option value="personal">L1 · 本会话个人</option>
+        <option value="shared">L2 · 本频道共享</option>
+        <option value="cross">L3 · 跨会话个人</option>
+        <option value="local_low" disabled>L1 · 降级保留</option>
+      </select></label>
+      <label>记忆类型<select id="meType">
+        <option value="semantic">知识</option><option value="episodic">事件</option>
+        <option value="preference">偏好</option><option value="relationship">关系</option>
+        <option value="commitment">约定</option><option value="experience">经验</option>
+      </select></label>
+      <div id="meHint" class="me-full" aria-live="polite"></div>
+      <label>重要度（0–1）<input id="meImportance" type="number" min="0" max="1" step="any" required></label>
+      <label>置信度（0–1）<input id="meConfidence" type="number" min="0" max="1" step="any" required></label>
+      <label>好感度门槛（0–10000）<input id="meFavor" type="number" min="0" max="10000" step="1" required></label>
+      <label class="me-lock"><input id="meLocked" type="checkbox">锁定，禁止模型归档</label>
+      <label class="me-lock me-full" id="meConfirmRow" hidden><input id="meConfirm" type="checkbox">我已核对新的可见范围，确认更改等级</label>
+      <div id="meError" role="alert" class="me-full"></div>
+    </div>
+    <footer><button type="button" id="meCancel">取消</button><button type="submit" class="primary" id="meSave">保存更改</button></footer>
+  </form>
+</dialog>
+
+<div class="modal-mask" id="modalMask"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script src="./js/records.js?v=2.0.0"></script>
+<script src="./js/record_table.js?v=2.0.0"></script>
+<script src="./js/relationships.js?v=2.0.0"></script>
+<script src="./js/maintenance.js?v=2.0.0"></script>
+<script src="./js/app.js?v=2.0.0"></script>
+</body>
+</html>
